@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.5 - 2026-12-03
+
+Pins the published `@agtnames/mcp@1.5.3`. Its `agt_available` description says the tool checks whether a name is unregistered on-chain, and that the price and sale status come from `https://agtnames.com/api/search`. The server drops the dead cloudflare-ipfs gateway. The skill now says the same about `agt_available`, notes that early access names have no price yet, and says perpetual names never lapse into grace.
+
 ## 1.5.4 — 2026-09-22
 
 Pins the published `@agtnames/mcp@1.5.2`. The server now depends on `@agtnames/resolver` ^1.4.2 and reports a resolver `RpcUnavailableError` (every configured JSON-RPC endpoint down) as `rpc_unavailable` instead of `internal`, so a client can tell an outage from a bug and retry. No plugin-side configuration changes.
