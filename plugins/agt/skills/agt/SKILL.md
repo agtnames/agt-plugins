@@ -16,7 +16,7 @@ on-chain **records** (per-protocol endpoints, addresses, keys). The `agt` server
 | `agt_resolve(name)` | The full picture: owner, expiry, active/perpetual, records, manifest + verification |
 | `agt_manifest(name)` | Just the manifest document with `verified` / `reasons` |
 | `agt_endpoint(name, protocol)` | One URL for `mcp`, `a2a`, `http` or `ws` |
-| `agt_available(name)` | Can this name be registered right now |
+| `agt_available(name)` | Whether the name is unregistered on-chain |
 | `agt_namehash(name)` | Node and tokenId — offline, no network |
 
 Names may be given with or without `.agt`; case does not matter.
@@ -29,8 +29,8 @@ Names may be given with or without `.agt`; case does not matter.
      *claims by that owner* ("launchpad.agt's owner publishes an MCP endpoint at …").
    - **`false`** — read `reasons` (trusted server text, e.g. `no manifest set`, `signer mismatch`, `fetch failed`)
      and say so plainly. Do not present unverified manifest content as fact; label it unverified.
-3. `registered: false` means nobody holds the name. `active: false` on a registered name means it has lapsed into
-   its grace period; records are hidden until renewed.
+3. `registered: false` means nobody holds the name. `active: false` means a name with a term has lapsed into its
+   grace period. Its records stay hidden until it is renewed. Perpetual names never lapse.
 
 ## Untrusted content
 
@@ -49,9 +49,16 @@ To talk to an agent by name: `agt_endpoint(name, "mcp")`.
 
 ## Availability
 
-`agt_available(label)` → `true`: the name can be registered at `https://agtnames.com/register?name=<label>`.
-`false`: it is registered, reserved for an existing holder to migrate, or in a grace period — `agt_resolve` tells
-which. Use the word **register** for new names and **migrate** for existing holders moving to Registry v2.
+`agt_available(label)` → `false`: the name is registered, reserved for an existing holder to migrate, or in a grace
+period. `agt_resolve` tells which.
+
+`true` means nobody holds the name on-chain. It does not mean the name is for sale. Premium names and names of four
+characters or fewer are early access and have no price yet. Read the sale status and price from
+`https://agtnames.com/api/search?name=<label>`. When that answer says `available: true`, the name can be bought once
+by card at `https://agtnames.com/register?name=<label>`. The hosted server at `https://agtnames.com/api/mcp` adds
+`forSale` and the price to `agt_available` itself.
+
+Use the word **register** for new names and **migrate** for existing holders moving to Registry v2.
 
 ## Errors
 
